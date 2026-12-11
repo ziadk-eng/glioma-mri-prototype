@@ -1,10 +1,3 @@
-"""Generate small, synthetic four-modality MRI volumes for prototype work.
-
-These volumes are deliberately simplified and are not clinical MRI data.
-The label-linked signal is a toy pattern for checking a model pipeline, not a
-biological or diagnostic claim about IDH status.
-"""
-
 from collections.abc import Sequence
 
 import torch
@@ -16,17 +9,6 @@ MODALITIES = ("T1", "T1CE", "T2", "FLAIR")
 
 
 class SyntheticGliomaDataset(Dataset):
-    """Create deterministic toy MRI volumes with binary IDH labels.
-
-    Each item is ``(volume, label)`` where ``volume`` has shape
-    ``(4, depth, height, width)`` and channels follow ``MODALITIES``.
-    Samples are generated on demand, so the full dataset is not held in RAM.
-
-    Args:
-        num_samples: Number of volumes in the dataset.
-        shape: Three spatial dimensions. Defaults to a 64-cube.
-        seed: Base seed; a sample is reproducible for a given seed and index.
-    """
 
     def __init__(
         self,
@@ -58,7 +40,7 @@ class SyntheticGliomaDataset(Dataset):
             raise IndexError(f"sample index out of range: {idx}")
 
         generator = torch.Generator().manual_seed(self.seed + idx)
-        label = idx % 2  # Balanced classes without storing labels in memory.
+        label = idx % 2 
 
         center = torch.rand(3, generator=generator) * 0.4 - 0.2
         radii = torch.rand(3, generator=generator) * 0.12 + 0.20
@@ -69,16 +51,14 @@ class SyntheticGliomaDataset(Dataset):
         tumor = distance <= 1.0
         tumor_float = tumor.to(torch.float32)
 
-        # Smooth background variation makes the volumes less like flat masks.
         x_axis, y_axis, z_axis = self._grid
         background = 0.22 + 0.045 * x_axis + 0.03 * y_axis + 0.02 * z_axis
         modality_offsets = (0.00, 0.035, 0.065, 0.085)
 
-        # A deliberately artificial contrast pattern gives a tiny prototype
-        # model something learnable. It does not encode real MRI biology.
+
         contrast_profiles = (
-            (0.20, 0.27, 0.31, 0.35),  # toy label 0
-            (0.15, 0.20, 0.39, 0.44),  # toy label 1
+            (0.20, 0.27, 0.31, 0.35),
+            (0.15, 0.20, 0.39, 0.44),
         )
         profile = contrast_profiles[label]
         texture_scale = 0.075 if label == 0 else 0.035
