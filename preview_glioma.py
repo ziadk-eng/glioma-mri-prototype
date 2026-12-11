@@ -3,11 +3,9 @@ from data import MODALITIES, get_dataloaders
 
 
 def main() -> None:
-    # سحب دفعة واحدة تحتوي على عينات من الفئتين
     train_loader, _ = get_dataloaders(batch_size=4, num_train_samples=10, num_val_samples=4)
     volumes, labels = next(iter(train_loader))
 
-    # اختيار أول عينة من Class 0 وأول عينة من Class 1
     idx_0 = (labels == 0).nonzero(as_tuple=True)[0][0].item()
     idx_1 = (labels == 1).nonzero(as_tuple=True)[0][0].item()
 
@@ -16,7 +14,6 @@ def main() -> None:
 
     for row, (sample_idx, cls) in enumerate([(idx_0, 0), (idx_1, 1)]):
         vol = volumes[sample_idx]
-        # اختيار الشريحة الأفقية الأكثر وضوحاً للورم (أعلى تباين في قناة FLAIR)
         best_slice = vol[3].var(dim=(0, 1)).argmax().item()
 
         for col, modality in enumerate(MODALITIES):
