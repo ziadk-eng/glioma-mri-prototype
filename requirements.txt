@@ -1,0 +1,14 @@
+torch
+torchvision
+numpy
+scipy
+scikit-learn
+nibabel
+monai
+peft
+transformers
+accelerate
+matplotlib
+tqdm
+streamlit
+plotly
